@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Simple Calculator</title>
+
+        <style>
+        
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 15px;
+
+    background:
+        radial-gradient(circle at 50% 20%, #7136a0, transparent 45%),
+        linear-gradient(135deg, #17051f, #42165e, #170923);
+
+    font-family: Georgia, serif;
+}
+
+.calculator {
+    position: relative;
+    width: 540px;
+    max-width: 100%;
+    padding: 30px 28px;
+
+    border-radius: 35px;
+
+    background:
+        linear-gradient(145deg,
+        rgba(112, 63, 145, 0.92),
+        rgba(35, 12, 55, 0.97),
+        rgba(76, 35, 105, 0.95));
+
+    border: 2px solid #a77acb;
+
+    box-shadow:
+        0 0 15px rgba(210, 155, 255, 0.5),
+        0 0 35px rgba(156, 80, 220, 0.35),
+        0 20px 0 #160820,
+        0 30px 45px rgba(0,0,0,0.65),
+        inset 0 2px 8px rgba(255,255,255,0.35);
+
+    animation: luxuryFloat 5s ease-in-out infinite;
+}
+
+
+.bt21-decor {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 25px;
+    flex-wrap: nowrap;
+}
+
+.bt21-decor img {
+    width: 42px;
+    height: 55px;
+    object-fit: contain;
+
+    filter:
+        drop-shadow(0 0 5px #e8c5ff)
+        drop-shadow(0 0 10px #a66de0);
+
+    animation: characterFloat 3s ease-in-out infinite;
+}
+
+.bt21-decor img:nth-child(even) {
+    animation-delay: 0.5s;
+}
+
+
+.display-wrap {
+    position: relative;
+    margin-bottom: 28px;
+}
+
+#display {
+    width: 100%;
+    height: 110px;
+
+    border-radius: 18px;
+    border: 2px solid #c59ce9;
+
+    background:
+        linear-gradient(120deg, #160923, #351747, #170923);
+
+    color: #fff0ff;
+    font-size: 48px;
+    font-family: Georgia, serif;
+
+    text-align: right;
+    padding: 15px 22px;
+
+    box-shadow:
+        inset 0 5px 15px rgba(0,0,0,0.7),
+        0 0 15px rgba(213,165,255,0.4),
+        inset 0 0 12px rgba(190,130,255,0.15);
+
+    text-shadow: 0 0 12px #e9caff;
+}
+
+.display-note {
+    position: absolute;
+    left: 25px;
+    bottom: 20px;
+
+    color: #e6aaff;
+    font-family: cursive;
+    font-size: 20px;
+    font-style: italic;
+
+    text-shadow: 0 0 10px #d28aff;
+    pointer-events: none;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.buttons button {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    height: 100px;
+    border-radius: 22px;
+
+    background: linear-gradient(
+        145deg,
+        #693a91,
+        #301746
+    );
+
+    border: 2px solid #c08de9;
+
+    color: #fff3ff;
+    font-size: 27px;
+    font-weight: bold;
+
+    box-shadow:
+        inset 0 2px 6px rgba(255,255,255,0.35),
+        inset 0 -5px 10px rgba(0,0,0,0.3),
+        0 6px 0 #21102e,
+        0 10px 15px rgba(0,0,0,0.4);
+
+    transition: all 0.3s ease;
+}
+
+.buttons button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-image: var(--character-image);
+    background-position: center 38%;
+    background-repeat: no-repeat;
+    background-size: 72%;
+
+    opacity: 0.88;
+
+    filter: saturate(1.15) brightness(1.1);
+
+    z-index: 0;
+    pointer-events: none;
+}
+
+.buttons button::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+
+    border: 1px solid rgba(255,225,255,0.35);
+    border-radius: 16px;
+
+    pointer-events: none;
+    z-index: 1;
+}
+
+.buttons button span {
+    position: absolute;
+    z-index: 2;
+
+    bottom: 5px;
+    left: 0;
+    right: 0;
+
+    text-align: center;
+
+    font-family: Georgia, serif;
+    font-size: 29px;
+    font-weight: bold;
+
+    color: #fff3ff;
+
+    text-shadow:
+        0 2px 3px #281035,
+        0 0 8px #e4baff,
+        0 0 15px #d08aff;
+}
+
+.buttons button.operator,
+.buttons button.equal {
+    background: linear-gradient(
+        145deg,
+        #f3d69b,
+        #b17b3d,
+        #76502e
+    );
+
+    border: 2px solid #ffe1a1;
+
+    box-shadow:
+        inset 0 2px 7px rgba(255,255,255,0.65),
+        0 6px 0 #54351d,
+        0 10px 18px rgba(0,0,0,0.4);
+}
+
+.buttons button.operator::before,
+.buttons button.equal::before {
+    opacity: 0.32;
+}
+
+.buttons button.operator span,
+.buttons button.equal span {
+    color: #fff0cf;
+    text-shadow:
+        0 2px 3px #75502c,
+        0 0 10px #fff0c4;
+}
+
+.buttons button.equal {
+    grid-column: span 2;
+}
+
+.buttons button:hover {
+    transform: translateY(-5px);
+
+    border-color: #ffe4ff;
+
+    box-shadow:
+        0 0 15px #d9aaff,
+        0 0 28px rgba(194,125,255,0.55),
+        0 6px 0 #21102e;
+}
+
+.buttons button:active {
+    transform: translateY(4px) scale(0.97);
+
+    box-shadow:
+        0 1px 0 #21102e,
+        inset 0 3px 8px rgba(0,0,0,0.4);
+}
+
+.calculator-footer {
+    text-align: center;
+    margin-top: 28px;
+
+    color: #f2d5ff;
+    font-size: 12px;
+    letter-spacing: 4px;
+
+    text-shadow:
+        0 0 8px #d9aaff,
+        0 0 15px #a86be0;
+}
+
+@keyframes luxuryFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+@keyframes characterFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+@media (max-width: 480px) {
+    .calculator {
+        padding: 20px 15px;
+    }
+
+    .bt21-decor {
+        gap: 4px;
+    }
+
+    .bt21-decor img {
+        width: 32px;
+        height: 43px;
+    }
+
+    .buttons {
+        gap: 10px;
+    }
+
+    .buttons button {
+        height: 78px;
+    }
+
+    .buttons button span {
+        font-size: 23px;
+   }
+
+    #display {
+        height: 85px;
+        font-size: 36px;
+
+        }
+    }
+
+body {
+    overflow-x: hidden;
+    position: relative;
+}
+
+.galaxy-stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+
+    background-image:
+        radial-gradient(2px 2px at 20px 30px, white, transparent),
+        radial-gradient(2px 2px at 100px 150px, #e8baff, transparent),
+        radial-gradient(3px 3px at 200px 80px, white, transparent),
+        radial-gradient(2px 2px at 300px 220px, #c58aff, transparent),
+        radial-gradient(2px 2px at 400px 100px, white, transparent);
+
+    background-size: 450px 300px;
+    animation: galaxyTwinkle 5s ease-in-out infinite alternate;
+}
+
+@keyframes galaxyTwinkle {
+    from {
+        opacity: 0.3;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(-12px);
+    }
+}
+
+.calculator {
+    position: relative;
+    z-index: 1;
+}
+
+.live-clock {
+    text-align: center;
+    margin-bottom: 15px;
+
+    color: #ffe1ff;
+    font-size: 15px;
+    letter-spacing: 4px;
+    font-family: Georgia, serif;
+
+    text-shadow:
+        0 0 8px #d9aaff,
+        0 0 18px #b46bea;
+
+    animation: clockGlow 2s infinite alternate;
+}
+
+@keyframes clockGlow {
+    from {
+        text-shadow: 0 0 5px #d9aaff;
+    }
+
+    to {
+        text-shadow:
+            0 0 15px #fff,
+            0 0 25px #c084ff;
+    }
+}
+
+#armyMessage {
+    min-height: 28px;
+    margin: -12px 0 18px;
+
+    text-align: center;
+    font-family: cursive;
+    font-size: 15px;
+
+    color: #f5d5ff;
+    text-shadow:
+        0 0 8px #d49aff,
+        0 0 15px #a65bdb;
+
+    transition: opacity 0.4s ease;
+}
+
+.floating-heart {
+    position: absolute;
+    bottom: 5px;
+
+    color: #e9a5ff;
+    font-size: 20px;
+
+    pointer-events: none;
+    z-index: 5;
+
+    animation: heartRise 5s linear forwards;
+}
+
+@keyframes heartRise {
+    0% {
+        transform: translateY(0) scale(0.5) rotate(0deg);
+        opacity: 0;
+    }
+
+    20% {
+        opacity: 0.9;
+    }
+
+    100% {
+        transform: translateY(-550px) scale(1.5) rotate(35deg);
+        opacity: 0;
+    }
+}
+
+.click-sparkle {
+    position: absolute;
+    pointer-events: none;
+    z-index: 10;
+
+    color: #ffe4a8;
+    font-size: 17px;
+
+    animation: sparklePop 0.8s ease-out forwards;
+}
+
+@keyframes sparklePop {
+    0% {
+        opacity: 1;
+        transform: scale(0.2) rotate(0deg);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(2) rotate(120deg);
+    }
+}
+
+body.secret-mode {
+    background:
+        radial-gradient(circle at center, #9c54d4, transparent 55%),
+        linear-gradient(135deg, #21043d, #5a1685, #160525);
+}
+
+body.secret-mode .calculator {
+    border: 2px solid #ffe1a1;
+
+    box-shadow:
+        0 0 20px #e2b3ff,
+        0 0 45px #c47aff,
+        0 0 75px rgba(255,205,130,0.5),
+        0 20px 0 #160820,
+        0 30px 45px rgba(0,0,0,0.6);
+}
+
+body.secret-mode .calculator-title p {
+    color: #ffe5a9;
+    text-shadow:
+        0 0 10px #fff,
+        0 0 25px gold;
+    cursor: pointer;
+}
+
+body.secret-mode .buttons button {
+    border-color: #ffe1b5;
+}
+
+#secretTrigger {
+    cursor: pointer;
+    user-select: none;
+    transition: 0.3s;
+}
+
+#secretTrigger:hover {
+    transform: scale(1.05);
+    text-shadow: 0 0 15px white;
+}
+
+@media (max-width: 480px) {
+    .live-clock {
+        font-size: 12px;
+        letter-spacing: 3px;
+    }
+
+    #armyMessage {
+        font-size: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .galaxy-stars,
+    .live-clock {
+        animation: none;
+    }
+}
+
+
+.sound-toggle {
+    height: auto;
+    padding: 9px 17px;
+    margin-top: 5px;
+
+    border-radius: 30px;
+    border: 1px solid #e4bdff;
+
+    background: linear-gradient(145deg, #74449b, #321747);
+
+    color: #ffe6ff;
+    font-size: 11px;
+    letter-spacing: 2px;
+
+    box-shadow: 0 0 12px rgba(210,160,255,0.3);
+    cursor: pointer;
+}
+
+.sound-toggle:hover {
+    transform: scale(1.05);
+}
+
+.bt21-clock {
+    text-align: center;
+    margin: 5px 0 15px;
+    color: #f9e5ff;
+}
+
+#clock {
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-shadow: 0 0 12px #d9a5ff;
+}
+
+#date {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #e2c2ff;
+    margin-top: 5px;
+}
+
+.feature-tools {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.feature-tools button {
+    height: auto;
+    padding: 8px 10px;
+    font-size: 9px;
+    letter-spacing: 1px;
+    border-radius: 20px;
+    background: linear-gradient(145deg,#8152a8,#402153);
+    color: white;
+}
+
+.history-panel {
+    display: none;
+    background: rgba(20,5,40,0.75);
+    border: 1px solid #c99aff;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 15px;
+    color: #f5ddff;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.history-panel h3 {
+    font-size: 13px;
+    text-align: center;
+}
+
+.history-panel p {
+    font-size: 12px;
+    border-bottom: 1px solid #76538c;
+    padding-bottom: 5px;
+}
+
+.history-panel button {
+    height: auto;
+    padding: 7px;
+    font-size: 10px;
+    background: #68409e;
+}
+
+.bt21-popup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(12,3,25,0.8);
+    backdrop-filter: blur(10px);
+    justify-content: center;
+    align-items: center;
+}
+
+.bt21-popup.show {
+    display: flex;
+}
+
+.popup-content {
+    position: relative;
+    text-align: center;
+    width: 230px;
+    padding: 25px;
+    border-radius: 25px;
+    background: linear-gradient(145deg,#593477,#241333);
+    border: 2px solid #d9a5ff;
+    box-shadow: 0 0 35px #b76bff;
+    animation: popupAppear 0.5s ease;
+    color: white;
+}
+
+.popup-content img {
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 12px #d8a5ff);
+}
+
+.popup-content h2 {
+    font-size: 19px;
+    color: #f5d5ff;
+}
+
+.popup-content p {
+    font-size: 13px;
+    color: #e8c8ff;
+}
+
+.popup-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+    background: #8e58b8;
+    border-radius: 50%;
+    font-size: 18px;
+}
+
+@keyframes popupAppear {
+    from {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.sleep-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 500;
+    background: rgba(15,5,35,0.96);
+    border-radius: 22px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: #f4d9ff;
+    cursor: pointer;
+}
+
+.sleep-overlay.show {
+    display: flex;
+}
+
+.sleep-overlay img {
+    width: 130px;
+    filter: drop-shadow(0 0 15px #c99aff);
+    animation: sleepy 3s ease-in-out infinite;
+}
+
+@keyframes sleepy {
+    50% {
+        transform: translateY(8px);
+    }
+}
+
+.floating-heart {
+    position: fixed;
+    z-index: 2000;
+    pointer-events: none;
+    font-size: 20px;
+    animation: heartFly 1.5s ease-out forwards;
+}
+
+@keyframes heartFly {
+    from {
+        transform: translateY(0) scale(0.5);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(-130px) scale(1.5);
+        opacity: 0;
+    }
+}
+
+.cursor-sparkle {
+    position: fixed;
+    z-index: 3000;
+    pointer-events: none;
+    color: #f5caff;
+    font-size: 14px;
+    animation: sparkleFade 0.8s forwards;
+}
+
+@keyframes sparkleFade {
+    to {
+        transform: translateY(-20px) scale(0);
+        opacity: 0;
+    }
+}
+
+.shooting-star {
+    position: fixed;
+    width: 100px;
+    height: 2px;
+    background: linear-gradient(90deg,white,transparent);
+    z-index: 0;
+    pointer-events: none;
+    transform: rotate(-30deg);
+    animation: starMove 1.5s linear forwards;
+}
+
+@keyframes starMove {
+    from {
+        transform: translate(0,0) rotate(-30deg);
+        opacity: 1;
+    }
+    to {
+        transform: translate(-300px,300px) rotate(-30deg);
+        opacity: 0;
+    }
+}
+
+.sticker-message {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3000;
+    background: #593477;
+    color: #ffe7ff;
+    border: 1px solid #e1b8ff;
+    border-radius: 20px;
+    padding: 12px 18px;
+    font-size: 12px;
+    box-shadow: 0 0 20px #bd8aff;
+    display: none;
+    text-align: center;
+}
+
+.sticker-message.show {
+    display: block;
+}
+
+body.theme-pink {
+    background: linear-gradient(135deg,#5d214d,#e58cbf,#381b49);
+}
+
+body.theme-blue {
+    background: linear-gradient(135deg,#102a50,#5689c9,#211b48);
+}
+
+body.theme-gold {
+    background: linear-gradient(135deg,#2b1736,#98713d,#28162f);
+}
+
+body.theme-galaxy {
+    background:
+    radial-gradient(circle at 20% 20%,#7041a5,transparent 35%),
+    radial-gradient(circle at 80% 80%,#423078,transparent 40%),
+    linear-gradient(135deg,#160525,#321052,#101027);
+}
+
+body.theme-pink .calculator {
+    border-color: #ffb8e4;
+}
+
+body.theme-blue .calculator {
+    border-color: #9fd7ff;
+}
+
+body.theme-gold .calculator {
+    border-color: #ffe0a0;
+}
+
+.calculator.intro {
+    animation: grandOpening 1.5s ease both;
+}
+
+@keyframes grandOpening {
+    0% {
+        opacity: 0;
+        transform: perspective(1000px)
+                   rotateX(15deg) scale(0.7);
+    }
+    100% {
+        opacity: 1;
+        transform: perspective(1000px)
+                   rotateX(2deg) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .floating-heart,
+    .cursor-sparkle,
+    .shooting-star {
+        animation-duration: 0.01ms;
+    }
+}
+
+.bt21-tools {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.bt21-tools button {
+    height: auto;
+    padding: 9px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: #fff0ff;
+    background: linear-gradient(145deg, #8c59bd, #482461);
+    border: 1px solid #d7aaff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+}
+
+.bt21-tools button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 15px #d8a5ff;
+}
+
+.bt21-daily,
+.bt21-message {
+    text-align: center;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 14px;
+    color: #ffeaff;
+    background: rgba(170,110,220,0.15);
+    border: 1px solid rgba(230,190,255,0.35);
+    font-size: 12px;
+    text-shadow: 0 0 8px #d8a5ff;
+    box-shadow: inset 0 0 12px rgba(255,255,255,0.06);
+}
+
+.bt21-clock {
+    text-align: center;
+    color: #f4d9ff;
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin: 12px 0;
+    text-shadow: 0 0 10px #d8a5ff;
+}
+
+.bt21-achievements {
+    text-align: center;
+    padding: 12px;
+    margin-top: 15px;
+    border: 1px solid rgba(220,180,255,0.4);
+    border-radius: 16px;
+    background: rgba(70,35,100,0.35);
+    color: #f5e5ff;
+    font-size: 12px;
+}
+
+.bt21-achievements h3,
+.bt21-gallery h3 {
+    color: #f3d4ff;
+    text-shadow: 0 0 8px #c58aff;
+    letter-spacing: 1px;
+    font-size: 14px;
+}
+
+.bt21-gallery {
+    text-align: center;
+    margin-top: 18px;
+}
+
+.bt21-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding: 10px;
+}
+
+.bt21-gallery-grid img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    cursor: pointer;
+    filter: drop-shadow(0 0 7px #d6a5ff);
+    transition: 0.3s ease;
+}
+
+.bt21-gallery-grid img:hover {
+    transform: scale(1.25) rotate(5deg);
+    filter: drop-shadow(0 0 14px #ffffff);
+}
+
+.bt21-popup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15,5,30,0.8);
+    backdrop-filter: blur(8px);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.bt21-popup.show {
+    display: flex;
+    animation: bt21Fade 0.3s ease;
+}
+
+.bt21-popup-card {
+    position: relative;
+    text-align: center;
+    width: 260px;
+    max-width: 100%;
+    padding: 25px;
+    border-radius: 24px;
+    color: #fff0ff;
+    background: linear-gradient(145deg,#69418d,#291339);
+    border: 2px solid #d8aaff;
+    box-shadow: 0 0 30px #a85cff;
+}
+
+.bt21-popup-card img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 12px #d9b5ff);
+}
+
+.bt21-popup-card h3 {
+    font-size: 16px;
+    color: #ffe2ff;
+}
+
+.bt21-popup-card p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.bt21-close {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+    height: 30px;
+    width: 30px;
+    border-radius: 50%;
+    background: #8b5bb0;
+    color: white;
+    font-size: 19px;
+}
+
+.bt21-treasure-icon {
+    font-size: 65px;
+    animation: bt21Bounce 1.2s infinite;
+}
+
+.bt21-toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10000;
+    padding: 12px 20px;
+    border-radius: 25px;
+    background: #6f399c;
+    border: 1px solid #e2baff;
+    color: white;
+    font-size: 12px;
+    text-align: center;
+    box-shadow: 0 0 20px #bc83ff;
+    display: none;
+}
+
+.bt21-toast.show {
+    display: block;
+}
+
+.bt21-mode-message {
+    position: fixed;
+    top: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10001;
+    width: max-content;
+    max-width: 90%;
+    padding: 15px 20px;
+    border-radius: 30px;
+    background: linear-gradient(120deg,#a45bff,#54218b);
+    border: 1px solid #ffe1ff;
+    color: white;
+    font-size: 13px;
+    text-align: center;
+    box-shadow: 0 0 25px #dcaaff;
+    display: none;
+}
+
+.bt21-mode-message.show {
+    display: block;
+    animation: bt21Fade 0.5s ease;
+}
+
+.bt21-star {
+    position: fixed;
+    z-index: 9998;
+    pointer-events: none;
+    color: #ffe2ff;
+    font-size: 22px;
+    text-shadow: 0 0 12px #e7aaff;
+    animation: bt21Shoot 1.2s ease-out forwards;
+}
+
+@keyframes bt21Shoot {
+    0% {
+        opacity: 1;
+        transform: translate(0,0) scale(0.5);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(100px,-160px) scale(1.7);
+    }
+}
+
+@keyframes bt21Fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes bt21Bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+body.borahae-mode {
+    background:
+        radial-gradient(circle at 20% 20%,#b45bff,transparent 35%),
+        radial-gradient(circle at 80% 80%,#6533ad,transparent 40%),
+        linear-gradient(135deg,#090016,#23004b,#100020);
+    background-size: 200% 200%;
+}
+
+body.borahae-mode .calculator {
+    border: 2px solid #e6baff;
+    box-shadow:
+        0 0 20px #bc71ff,
+        0 0 45px #8734db,
+        0 20px 45px rgba(0,0,0,0.5);
+}
+
+body.borahae-mode #display {
+    box-shadow:
+        inset 0 0 15px #000,
+        0 0 20px #dc9aff;
+}
+
+body.borahae-mode .buttons button {
+    border-color: #e3b2ff;
+    box-shadow:
+        0 0 12px rgba(208,140,255,0.5),
+        inset 0 0 10px rgba(255,255,255,0.15);
+}
+
+body.borahae-mode .calculator-title p {
+    color: #ffe1ff;
+    text-shadow: 0 0 12px #e9aaff;
+}
+
+.bt21-heart {
+    position: fixed;
+    bottom: -30px;
+    z-index: 9997;
+    pointer-events: none;
+    animation: bt21HeartFloat 4s linear forwards;
+}
+
+@keyframes bt21HeartFloat {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0;
+    }
+    15% { opacity: 0.9; }
+    100% {
+        transform: translateY(-110vh) rotate(35deg);
+        opacity: 0;
+    }
+}
+
+@media(max-width:400px) {
+    .bt21-tools button {
+        font-size: 10px;
+        padding: 8px;
+    }
+
+    .bt21-gallery-grid img {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .bt21-heart,
+    .bt21-star,
+    .bt21-treasure-icon {
+        animation: none;
+    }
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+    overflow-x: hidden;
+  }
+
+  .calculator {
+    width: 100%;
+    max-width: 380px;
+    margin: 20px auto;
+    box-sizing: border-box;
+  }
+
+  .buttons {
+    gap: 8px;
+  }
+
+  .buttons button {
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .bt21-decor img {
+    max-width: 45px;
+    height: auto;
+  }
+
+  .bt21-tools {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  img {
+    max-width: 100%;
+  }
+}
+
+     </style>
+    </head>
+    <body>
+
+        <div class="galaxy-stars"></div>
+
+        <div class="calculator">
+        <div class="calculator-title">
+        <p id="secretTrigger" title="Tap me five times!">
+            ♡ BT21 SPECIAL EDITION ♡
+        </p>
+        </div>
+
+        <div class="live-clock" id="liveClock">
+        00:00:00
+        </div>
+
+    <div class="bt21-decor">
+    <img src="koya.png" alt="KOYA">
+    <img src="rj.png" alt="RJ">
+    <img src="shooky.png" alt="SHOOKY">
+    <img src="mang.png" alt="MANG">
+    <img src="chimmy.png" alt="CHIMMY">
+    <img src="tata.png" alt="TATA">
+    <img src="cooky.png" alt="COOKY">
+    <img src="van.png" alt="VAN">
+
+</div>
+
+<div class="bt21-tools">
+    
+    <button id="loveButton">💌 Love</button>
+    <button id="musicToggle">🔊 Sound ON</button>
+    <button id="treasureButton">🎁 Surprise</button>
+    <button id="borahaeButton">💜 Borahae</button>
+
+</div>
+
+<div class="bt21-daily" id="bt21Daily">
+    💜 Loading your daily BT21 greeting...
+</div>
+
+<div class="bt21-message" id="bt21Message">
+    Borahae! 💜
+</div>
+
+<div class="bt21-clock" id="bt21Clock">
+    00:00:00
+</div>
+
+<div class="bt21-achievements">
+    <h3>🏆 My BT21 Achievements</h3>
+    <p id="bt21Achievement">✨ Your journey starts here!</p>
+    <p id="bt21Count">Calculations: 0</p>
+</div>
+
+<div class="bt21-gallery">
+    <h3>♡ Meet Your BT21 Friends ♡</h3>
+
+    <div class="bt21-gallery-grid">
+        <img src="koya.png" data-character="KOYA" alt="KOYA">
+        <img src="rj.png" data-character="RJ" alt="RJ">
+        <img src="shooky.png" data-character="SHOOKY" alt="SHOOKY">
+        <img src="mang.png" data-character="MANG" alt="MANG">
+        <img src="chimmy.png" data-character="CHIMMY" alt="CHIMMY">
+        <img src="tata.png" data-character="TATA" alt="TATA">
+        <img src="cooky.png" data-character="COOKY" alt="COOKY">
+        <img src="van.png" data-character="VAN" alt="VAN">
+    </div>
+</div>
+
+<div class="bt21-popup" id="bt21Popup">
+    <div class="bt21-popup-card">
+        <button id="bt21ClosePopup" class="bt21-close">×</button>
+        <img id="bt21PopupImage" src="koya.png" alt="BT21 character">
+        <h3 id="bt21PopupName">KOYA</h3>
+        <p id="bt21PopupText">Sending you purple love! 💜</p>
+    </div>
+</div>
+
+<div class="bt21-popup" id="bt21TreasurePopup">
+    <div class="bt21-popup-card">
+        <button id="bt21CloseTreasure" class="bt21-close">×</button>
+        <div class="bt21-treasure-icon">🎁</div>
+        <h3>YOU UNLOCKED A SECRET!</h3>
+        <p id="bt21TreasureText">
+            A little purple surprise for you! 💜
+        </p>
+    </div>
+</div>
+
+<div class="bt21-toast" id="bt21Toast"></div>
+
+<!-- BORAHae MODE SECRET MESSAGE -->
+<div class="bt21-mode-message" id="bt21ModeMessage">
+    💜 WELCOME TO BORAHAE MODE 💜
+</div>
+
+<div class="display-wrap">
+    <span class="display-note">Borahae ♥</span>
+    <input type="text" id="display" value="0" disabled>
+                <div class="bt21-clock">
+                    <div id="clock">00:00:00</div>
+                    <div id="date"></div>
+                </div>
+                
+                <div class="feature-tools">
+                    <button onclick="toggleHistory()">📜 HISTORY</button>
+                    <button onclick="changeTheme()">🎨 THEME</button>
+                    <button onclick="showDailyCharacter()">🐰 DAILY BT21</button>
+                </div>
+                
+                <div class="history-panel" id="historyPanel">
+                    <h3>💜 Your calculations</h3>
+                    <div id="historyList">No calculations yet!</div>
+                    <button onclick="clearHistory()">CLEAR HISTORY</button>
+                </div>
+            
+            </div>
+
+                <div id="armyMessage">
+                💜 Welcome, ARMY! Borahae! 💜
+                </div>
+
+            <div class="buttons">
+
+                <button style="--character-image:url('tata.png')"
+                onclick="clearDisplay()">
+                <span>C</span>
+                </button>
+                <button style="--character-image:url('rj.png')"
+                onclick="backspace()">
+                <span>⌫</span>
+                </button>
+                <button style="--character-image:url('shooky.png')"
+                onclick="append('%')">
+                <span>%</span>
+                </button>
+                <button class="operator"
+                style="--character-image:url('mang.png')"
+                onclick="append('/')">
+                <span>÷</span>
+                </button>
+                <button style="--character-image:url('koya.png')"
+                onclick="append('7')">
+                <span>7</span>
+                </button>
+                <button style="--character-image:url('rj.png')"
+                onclick="append('8')">
+                <span>8</span>
+                </button>
+                <button style="--character-image:url('shooky.png')"
+                onclick="append('9')">
+                <span>9</span>
+                </button>
+                <button class="operator"
+                style="--character-image:url('van.png')"
+                onclick="append('*')">
+                <span>×</span>
+                </button>
+
+                <button style="--character-image:url('chimmy.png')"
+                onclick="append('4')">
+                <span>4</span>
+                </button>
+                <button style="--character-image:url('tata.png')"
+                onclick="append('5')">
+                <span>5</span>
+                </button>
+                <button style="--character-image:url('mang.png')"
+                onclick="append('6')">
+                <span>6</span>
+                </button>
+                <button class="operator"
+                style="--character-image:url('shooky.png')"
+                onclick="append('-')">
+                <span>−</span>
+                </button>
+
+                <button style="--character-image:url('cooky.png')"
+                onclick="append('1')">
+                <span>1</span>
+                </button>
+                <button style="--character-image:url('tata.png')"
+                onclick="append('2')">
+                <span>2</span>
+                </button>
+                <button style="--character-image:url('koya.png')"
+                onclick="append('3')">
+                <span>3</span>
+                </button>
+                <button class="operator"
+                style="--character-image:url('van.png')"
+                onclick="append('+')">
+                <span>+</span>
+                </button>
+
+                <button style="--character-image:url('cooky.png')"
+                onclick="append('0')">
+                <span>0</span>
+                </button>
+                <button style="--character-image:url('rj.png')"
+                onclick="append('.')">
+                <span>.</span>
+                </button>
+                <button class="equal"
+                style="--character-image:url('cooky.png')"
+                onclick="calculate()">
+                <span>=</span>
+                </button>
+
+            </div>
+
+            <div class="calculator-footer">
+                ♡ MADE WITH LOVE · BORAHAE ♡
+                <br><br>
+                <button class="sound-toggle" id="soundToggle">
+                    🔊 SOUND ON
+                </button>
+                
+                <div class="bt21-popup" id="bt21Popup">
+                    <div class="popup-content">
+                        <button class="popup-close"
+                        onclick="closePopup()">×</button>
+                        <img id="popupImage" src="koya.png" alt="BT21 character">
+                        <h2 id="popupTitle">Borahae! 💜</h2>
+                        <p id="popupMessage">I purple you!</p>
+                    </div>
+                </div>
+                
+                <div class="sleep-overlay" id="sleepOverlay">
+                    <img src="koya.png" alt="Sleeping Koya">
+                    <h2>Shhh... Koya is sleeping 🌙</h2>
+                    <p>Tap anywhere to wake up!</p>
+                </div>
+                
+                <div class="sticker-message" id="stickerMessage"></div>
+
+            </div>
+        </div>
+
+        <script>
+            let display = document.getElementById('display');
+
+            function append(value) {
+                if (display.value === '0') {
+                    display.value = value;
+                } else {
+                    display.value += value;
+                }
+                playTone(520);
+            }
+
+            function clearDisplay() {
+                display.value = '0';
+            }
+
+            function backspace() {
+                display.value = display.value.slice(0, -1);
+                if (display.value === '') {
+                    display.value = '0';
+                }
+            }
+            
+            function calculate() {
+                const expression = display.value;
+                try {
+                    const result = eval(expression);
+                    display.value = result;
+                    addHistory(expression, result);
+                    unlockSticker();
+                    playTone(880);
+                } catch (error) {
+                    display.value = 'Error';
+                }
+            }
+
+            function updateClock() {
+                const clock = document.getElementById("liveClock");
+                clock.textContent = new Date().toLocaleTimeString(
+                    "en-IN",
+                    { hour12: true }
+                );
+            }
+        
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            function createHeart() {
+                const calculator = document.querySelector(".calculator");
+                const heart = document.createElement("span");
+                heart.className = "floating-heart";
+                heart.textContent = ["💜", "♡", "♥"][Math.floor(Math.random() * 3)];
+                heart.style.left = Math.random() * 90 + "%";
+                heart.style.animationDuration = (4 + Math.random() * 3) + "s";
+                calculator.appendChild(heart);
+                setTimeout(() => heart.remove(), 7000);
+            }
+            
+            setInterval(createHeart, 1800);
+            document.querySelectorAll(".buttons button").forEach(button => {
+                button.addEventListener("click", function() {
+                    const sparkle = document.createElement("span");
+                    sparkle.className = "click-sparkle";
+                    sparkle.textContent = ["✦", "✨", "✧", "♡"][
+                        Math.floor(Math.random() * 4)
+                    ];
+                    
+                    sparkle.style.left = (15 + Math.random() * 65) + "%";
+                    sparkle.style.top = (15 + Math.random() * 65) + "%";
+                    button.appendChild(sparkle);
+                    setTimeout(() => sparkle.remove(), 850);
+                });
+            });
+            
+            const armyMessages = [
+                "💜 Borahae, ARMY!",
+                "✨ You are magical!",
+                "♡ BTS loves ARMY ♡",
+                "🌸 Keep shining!",
+                "💜 I purple you!",
+                "👑 Forever an ARMY!",
+                "✨ Stay beautiful!"
+            ];
+            
+            function showArmyMessage() {
+                const message = document.getElementById("armyMessage");
+                message.style.opacity = "0";
+                setTimeout(() => {
+                    const randomMessage =
+                    armyMessages[Math.floor(Math.random() * armyMessages.length)];
+                    message.textContent = randomMessage;
+                    message.style.opacity = "1";
+                }, 300);
+            }
+            
+            document.getElementById("secretTrigger")
+            .addEventListener("click", function() {
+                secretClicks++;
+                if (secretClicks >= 5) {
+                    document.body.classList.toggle("secret-mode");
+                    
+                    if (document.body.classList.contains("secret-mode")) {
+                        this.textContent = "👑 ♡ ARMY ROYAL MODE ♡ 👑";
+                        document.getElementById("armyMessage").textContent =
+                        "💜 SECRET ARMY MODE ACTIVATED! 💜";
+                    } else {
+                        this.textContent = "♡ BT21 SPECIAL EDITION ♡";
+                        document.getElementById("armyMessage").textContent =
+                        "💜 Welcome back, ARMY!";
+                    }
+                    
+                    secretClicks = 0;
+                }
+            });
+            
+            let soundEnabled = true;
+            document.getElementById("soundToggle")
+            .addEventListener("click", function() {
+                soundEnabled = !soundEnabled;
+                this.textContent = soundEnabled
+                ? "🔊 SOUND ON"
+                : "🔇 SOUND OFF";
+            });
+            
+            let audioContext;
+            function playClickSound() {
+                if (!soundEnabled) return;
+                const AudioContextClass =
+                window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioContext) {
+                    audioContext = new AudioContextClass();
+                }
+                
+                if (audioContext.state === "suspended") {
+                    audioContext.resume();
+                }
+                
+                const oscillator = audioContext.createOscillator();
+                const volume = audioContext.createGain();
+                oscillator.type = "sine";
+                oscillator.frequency.setValueAtTime(
+                    650, audioContext.currentTime
+                );
+                
+                oscillator.frequency.exponentialRampToValueAtTime(
+                    350, audioContext.currentTime + 0.08
+                );
+                
+                volume.gain.setValueAtTime(
+                    0.12, audioContext.currentTime
+                );
+                
+                volume.gain.exponentialRampToValueAtTime(
+                    0.001, audioContext.currentTime + 0.12
+                );
+                
+                oscillator.connect(volume);
+                volume.connect(audioContext.destination);
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.12);
+            } 
+            
+            document.querySelectorAll(".buttons button").forEach(button => {
+                button.addEventListener("click", playClickSound);
+            });
+            
+            function updateClock() {
+                const now = new Date();
+                document.getElementById("clock").textContent =
+                now.toLocaleTimeString();
+                document.getElementById("date").textContent =
+                now.toLocaleDateString(undefined, {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                });
+            }
+            
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            function createHeart(x, y) {
+                const heart = document.createElement("div");
+                heart.className = "floating-heart";
+                heart.textContent = ["💜", "💕", "💗", "✨"][
+                    Math.floor(Math.random() * 4)
+                ];
+                
+                heart.style.left = x + "px";
+                heart.style.top = y + "px";
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 1600);
+            }
+            
+            document.querySelectorAll(".buttons button")
+            .forEach(button => {
+                button.addEventListener("click", event => {
+                    createHeart(event.clientX, event.clientY);
+                });
+            });
+            
+            document.addEventListener("mousemove", event => {
+                if (Math.random() > 0.25) return;
+                const sparkle = document.createElement("span");
+                sparkle.className = "cursor-sparkle";
+                sparkle.textContent = "✦";
+                sparkle.style.left = event.clientX + "px";
+                sparkle.style.top = event.clientY + "px";
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 800);
+            });
+            
+            function createShootingStar() {
+                const star = document.createElement("div");
+                star.className = "shooting-star";
+                star.style.left =
+                Math.random() * window.innerWidth + "px";
+                star.style.top =
+                Math.random() * window.innerHeight * 0.5 + "px";
+                document.body.appendChild(star);
+                setTimeout(() => star.remove(), 1600);
+            }
+            
+            setInterval(createShootingStar, 5000);
+            const greetings = {
+                "KOYA": "Sleep well, dream beautifully! 💙",
+                "RJ": "Sending you a warm hug! 🤍",
+                "SHOOKY": "Don't forget to smile! 🍪",
+                "MANG": "Dance like nobody is watching! 💜",
+                "CHIMMY": "You are doing amazing! 💛",
+                "TATA": "You are out of this world! ❤️",
+                "COOKY": "Stay strong and adorable! 💗",
+                "VAN": "I will always protect you! 🤍"
+            };
+            
+            document.querySelectorAll(".bt21-decor img")
+            .forEach(character => {
+                character.style.cursor = "pointer";
+                character.addEventListener("click", () => {
+                    const name = character.alt.toUpperCase();
+                    showPopup(
+                        character.src,
+                        "Hello, " + name + "! 💜",
+                        greetings[name] || "Borahae!"
+                    );
+                    playTone(660);
+                });
+            });
+            
+            function showPopup(image, title, message) {
+                document.getElementById("popupImage").src = image;
+                document.getElementById("popupTitle").textContent = title;
+                document.getElementById("popupMessage").textContent = message;
+                document.getElementById("bt21Popup")
+                .classList.add("show");
+            }
+            
+            function closePopup() {
+                document.getElementById("bt21Popup")
+                .classList.remove("show");
+            }
+
+            let secretClicks = 0;
+            const secretTrigger =
+            document.getElementById("secretTrigger");
+            if (secretTrigger) {
+                secretTrigger.addEventListener("click", () => {
+                    secretClicks++;
+                    if (secretClicks >= 5) {
+                        secretClicks = 0;
+                        showPopup(
+                            "secret-bts.png",
+                            "ARMY FOREVER! 💜",
+                            "You found our little secret! Borahae! I purple you!"
+                        );
+                        
+                        playTone(880);
+                    }
+                });
+            }
+            
+            const themes = [
+                "theme-galaxy",
+                "theme-pink",
+                "theme-blue",
+                "theme-gold"
+            ];
+            
+            let currentTheme = 0;
+            function changeTheme() {
+                document.body.classList.remove(...themes);
+                currentTheme = (currentTheme + 1) % themes.length;
+                document.body.classList.add(themes[currentTheme]);
+                playTone(550);
+            }
+            
+            let calculationHistory = [];
+            function toggleHistory() {
+                const panel = document.getElementById("historyPanel");
+                panel.style.display =
+                panel.style.display === "block" ? "none" : "block";
+            }
+            
+            function addHistory(expression, result) {
+                calculationHistory.unshift({
+                    expression: expression,
+                    result: result
+                });
+                
+                const list = document.getElementById("historyList");
+                list.innerHTML = "";
+                calculationHistory.forEach(item => {
+                    const entry = document.createElement("p");
+                    entry.textContent =
+                    item.expression + " = " + item.result;
+                    list.appendChild(entry);
+                });
+            }
+            
+            function clearHistory() {
+                calculationHistory = [];
+                document.getElementById("historyList").textContent =
+                "No calculations yet!";
+            }
+            
+            const dailyCharacters = [
+                ["koya.png", "KOYA", "Stay calm and dream big! 💙"],
+                ["rj.png", "RJ", "Sending warm hugs! 🤍"],
+                ["shooky.png", "SHOOKY", "Make today sweet! 🤎"],
+                ["mang.png", "MANG", "Keep dancing! 💜"],
+                ["chimmy.png", "CHIMMY", "Keep shining! 💛"],
+                ["tata.png", "TATA", "You are special! ❤️"],
+                ["cooky.png", "COOKY", "Be strong! 💗"],
+                ["van.png", "VAN", "You are protected! 🤍"]
+            ];
+            
+            function showDailyCharacter() {
+                const start = new Date();
+                start.setHours(0, 0, 0, 0);
+                const dayNumber = Math.floor(start.getTime() / 86400000);
+                const character =
+                dailyCharacters[dayNumber % dailyCharacters.length];
+                
+                showPopup(
+                    character[0],
+                    "Today's star: " + character[1],
+                    character[2]
+                );
+            }
+            
+            let completedCalculations = 0;
+            function unlockSticker() {
+                completedCalculations++;
+                if (completedCalculations % 5 === 0) {
+                    const stickerIndex =
+                    (completedCalculations / 5 - 1) %
+                    dailyCharacters.length;
+                    const character = dailyCharacters[stickerIndex];
+                    const message =
+                    document.getElementById("stickerMessage");
+                    
+                    message.innerHTML =
+                    "🎉 New BT21 sticker unlocked! " +
+                    character[1] + " 💜";
+                    message.classList.add("show");
+                    setTimeout(() => {
+                        message.classList.remove("show");
+                    }, 3500);
+                }
+            }
+            
+            const calculator =
+            document.querySelector(".calculator");
+            calculator.classList.add("intro");
+            calculator.addEventListener("animationend", () => {
+                calculator.classList.remove("intro");
+            }, { once: true });
+            let sleepTimer;
+            function resetSleepTimer() {
+                clearTimeout(sleepTimer);
+                document.getElementById("sleepOverlay")
+                .classList.remove("show");
+                sleepTimer = setTimeout(() => {
+                    document.getElementById("sleepOverlay")
+                    .classList.add("show");
+                }, 30000);
+            }
+            
+            document.addEventListener("click", resetSleepTimer);
+            document.addEventListener("keydown", resetSleepTimer);
+            document.addEventListener("touchstart", resetSleepTimer);
+            document.getElementById("sleepOverlay")
+            .addEventListener("click", resetSleepTimer);
+            resetSleepTimer();
+            function playTone(frequency = 600) {
+                if (!soundEnabled) return;
+                const AudioContextClass =
+                window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                const audio = new AudioContextClass();
+                const oscillator = audio.createOscillator();
+                const volume = audio.createGain();
+                oscillator.type = "sine";
+                oscillator.frequency.value = frequency; 
+                volume.gain.setValueAtTime(0.08, audio.currentTime);
+                volume.gain.exponentialRampToValueAtTime(
+                    0.001,
+                    audio.currentTime + 0.15
+                );
+                
+                oscillator.connect(volume);
+                volume.connect(audio.destination);
+                oscillator.start();
+                oscillator.stop(audio.currentTime + 0.15);
+                oscillator.onended = () => audio.close();
+            }
+            
+            const soundToggle = document.getElementById("soundToggle");
+            if (soundToggle) {
+                soundToggle.addEventListener("click", function() {
+                    soundEnabled = !soundEnabled;
+                    this.textContent = soundEnabled
+                    ? "🔊 SOUND ON"
+                    : "🔇 SOUND OFF";
+                });
+            }
+            document.body.classList.add("theme-galaxy");
+
+let bt21SoundEnabled = true;
+let bt21AudioContext = null;
+
+function bt21PlayTone(frequency = 520) {
+    if (!bt21SoundEnabled) return;
+
+    try {
+        bt21AudioContext = bt21AudioContext ||
+            new (window.AudioContext || window.webkitAudioContext)();
+
+        if (bt21AudioContext.state === "suspended") {
+            bt21AudioContext.resume();
+        }
+
+        const oscillator = bt21AudioContext.createOscillator();
+        const gain = bt21AudioContext.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(bt21AudioContext.destination);
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+
+        gain.gain.setValueAtTime(0.08, bt21AudioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            bt21AudioContext.currentTime + 0.25
+        );
+
+        oscillator.start();
+        oscillator.stop(bt21AudioContext.currentTime + 0.25);
+
+    } catch (error) {
+        console.log("Sound is unavailable.");
+    }
+}
+
+document.getElementById("musicToggle")
+.addEventListener("click", function () {
+
+    bt21SoundEnabled = !bt21SoundEnabled;
+
+    this.textContent = bt21SoundEnabled
+        ? "🔊 Sound ON"
+        : "🔇 Sound OFF";
+
+    if (bt21SoundEnabled) bt21PlayTone(700);
+});
+
+const bt21LoveMessages = [
+    "You are someone's favourite person. 💜",
+    "Remember to smile today! 🥹",
+    "Sending you seven thousand hugs! 💗",
+    "You deserve all the happiness in the universe. ✨",
+    "Borahae! I purple you forever! 💜",
+    "Never forget how special you are. 🌷",
+    "You make the world brighter! ☀️",
+    "A little reminder: You are loved! 💌",
+    "Keep shining, little star! ⭐",
+    "Today is another chance to be happy! 💕"
+];
+
+document.getElementById("loveButton")
+.addEventListener("click", function () {
+
+    const bt21RandomMessage =
+        bt21LoveMessages[
+            Math.floor(Math.random() * bt21LoveMessages.length)
+        ];
+
+    document.getElementById("bt21Message").textContent =
+        "💌 " + bt21RandomMessage;
+
+    bt21PlayTone(660);
+    bt21CreateHearts(8);
+});
+
+const bt21DailyMessages = [
+    "KOYA says: Take a little rest today! 🐨",
+    "RJ says: Don't forget to eat well! 🦙",
+    "SHOOKY says: Keep smiling! 🍪",
+    "MANG says: Dance like nobody is watching! 🐴",
+    "CHIMMY says: Believe in yourself! 🐥",
+    "TATA says: Spread some love today! ❤️",
+    "COOKY says: You're stronger than you think! 🐰",
+    "VAN says: You are never alone! 🤍"
+];
+
+const bt21Today = new Date();
+const bt21DayNumber = Math.floor(
+    new Date(
+        bt21Today.getFullYear(),
+        bt21Today.getMonth(),
+        bt21Today.getDate()
+    ).getTime() / 86400000
+);
+
+document.getElementById("bt21Daily").textContent =
+    "🌷 DAILY BT21 MESSAGE 🌷 " +
+    bt21DailyMessages[
+        ((bt21DayNumber % bt21DailyMessages.length) +
+        bt21DailyMessages.length) %
+        bt21DailyMessages.length
+    ];
+
+function bt21UpdateClock() {
+    const bt21Now = new Date();
+
+    document.getElementById("bt21Clock").textContent =
+        bt21Now.toLocaleTimeString();
+}
+
+bt21UpdateClock();
+setInterval(bt21UpdateClock, 1000);
+
+function bt21CreateHearts(amount = 5) {
+
+    for (let i = 0; i < amount; i++) {
+
+        const bt21Heart = document.createElement("span");
+
+        bt21Heart.className = "bt21-heart";
+        bt21Heart.textContent =
+            ["💜", "💗", "💕", "✨", "♡"][
+                Math.floor(Math.random() * 5)
+            ];
+
+        bt21Heart.style.left =
+            Math.random() * 95 + "vw";
+
+        bt21Heart.style.fontSize =
+            (15 + Math.random() * 18) + "px";
+
+        document.body.appendChild(bt21Heart);
+
+        setTimeout(() => bt21Heart.remove(), 4200);
+    }
+}
+
+function bt21CreateStars() {
+
+    for (let i = 0; i < 9; i++) {
+
+        const bt21Star = document.createElement("span");
+
+        bt21Star.className = "bt21-star";
+        bt21Star.textContent = "✦";
+
+        bt21Star.style.left =
+            Math.random() * 90 + "vw";
+
+        bt21Star.style.top =
+            Math.random() * 80 + "vh";
+
+        document.body.appendChild(bt21Star);
+
+        setTimeout(() => bt21Star.remove(), 1300);
+    }
+}
+
+let bt21CalculationCount = 0;
+let bt21UnlockedAchievements = [];
+
+function bt21UpdateAchievements() {
+
+    document.getElementById("bt21Count").textContent =
+        "Calculations: " + bt21CalculationCount;
+
+    let bt21Achievement = "✨ Your journey starts here!";
+
+    if (bt21CalculationCount >= 1)
+        bt21Achievement = "🌷 First Calculation!";
+
+    if (bt21CalculationCount >= 5)
+        bt21Achievement = "💜 Purple Star!";
+
+    if (bt21CalculationCount >= 10)
+        bt21Achievement = "⭐ BT21 Super Fan!";
+
+    if (bt21CalculationCount >= 25)
+        bt21Achievement = "👑 Calculator Royalty!";
+
+    if (bt21CalculationCount >= 50)
+        bt21Achievement = "💎 Borahae Legend!";
+
+    document.getElementById("bt21Achievement").textContent =
+        bt21Achievement;
+
+    const bt21Milestones = [
+        { count: 1, message: "🌷 First Calculation unlocked!" },
+        { count: 5, message: "💜 Purple Star unlocked!" },
+        { count: 10, message: "⭐ BT21 Super Fan unlocked!" },
+        { count: 25, message: "👑 Calculator Royalty unlocked!" },
+        { count: 50, message: "💎 Borahae Legend unlocked!" }
+    ];
+
+    bt21Milestones.forEach(function(item) {
+
+        if (
+            bt21CalculationCount >= item.count &&
+            !bt21UnlockedAchievements.includes(item.count)
+        ) {
+            bt21UnlockedAchievements.push(item.count);
+            bt21ShowToast(item.message);
+        }
+    });
+}
+
+function bt21ShowToast(message) {
+
+    const bt21Toast = document.getElementById("bt21Toast");
+
+    bt21Toast.textContent = message;
+    bt21Toast.classList.add("show");
+
+    setTimeout(function() {
+        bt21Toast.classList.remove("show");
+    }, 3000);
+}
+
+document.querySelector(".buttons").addEventListener("click", function(event) {
+
+    const bt21Button = event.target.closest("button");
+
+    if (!bt21Button) return;
+
+    bt21PlayTone(520);
+    bt21CreateHearts(2);
+
+    if (bt21Button.classList.contains("equal")) {
+
+        bt21CalculationCount++;
+
+        bt21UpdateAchievements();
+        bt21CreateStars();
+
+        if (bt21CalculationCount === 5) {
+            bt21ShowToast("🎁 Your treasure box is ready!");
+        }
+    }
+});
+
+document.getElementById("treasureButton")
+.addEventListener("click", function() {
+
+    const bt21Treasure = document.getElementById("bt21TreasurePopup");
+    const bt21TreasureText =
+        document.getElementById("bt21TreasureText");
+
+    if (bt21CalculationCount >= 5) {
+
+        bt21TreasureText.textContent =
+            "You completed 5 calculations! " +
+            "Keep shining, beautiful soul! 💜✨";
+
+        bt21Treasure.classList.add("show");
+        bt21CreateHearts(12);
+        bt21PlayTone(880);
+
+    } else {
+
+        const bt21Remaining = 5 - bt21CalculationCount;
+
+        bt21TreasureText.textContent =
+            "Complete " + bt21Remaining +
+            " more calculation(s) to unlock your surprise! 💜";
+
+        bt21Treasure.classList.add("show");
+        bt21PlayTone(400);
+    }
+});
+
+document.getElementById("bt21CloseTreasure")
+.addEventListener("click", function() {
+
+    document.getElementById("bt21TreasurePopup")
+        .classList.remove("show");
+});
+
+const bt21CharacterGreetings = {
+
+    KOYA: "Sleep well, dream big and stay happy! 🐨💙",
+    RJ: "Sending you warmth and delicious hugs! 🦙🤍",
+    SHOOKY: "Don't let anything steal your smile! 🍪🤎",
+    MANG: "Let your happiness dance! 🐴💜",
+    CHIMMY: "Always believe in your beautiful heart! 🐥💛",
+    TATA: "You are full of love and magic! ❤️",
+    COOKY: "Stay strong, brave and adorable! 🐰💗",
+    VAN: "I'll always be cheering for you! 🤍"
+};
+
+document.querySelectorAll(".bt21-gallery-grid img")
+.forEach(function(bt21Character) {
+
+    bt21Character.addEventListener("click", function() {
+
+        const bt21Name = this.dataset.character;
+
+        document.getElementById("bt21PopupImage").src =
+            this.src;
+
+        document.getElementById("bt21PopupName").textContent =
+            bt21Name;
+
+        document.getElementById("bt21PopupText").textContent =
+            bt21CharacterGreetings[bt21Name];
+
+        document.getElementById("bt21Popup").classList.add("show");
+
+        bt21PlayTone(750);
+        bt21CreateHearts(5);
+    });
+});
+
+document.getElementById("bt21ClosePopup")
+.addEventListener("click", function() {
+
+    document.getElementById("bt21Popup")
+        .classList.remove("show");
+});
+
+function bt21ToggleBorahae() {
+
+    document.body.classList.toggle("borahae-mode");
+
+    const bt21IsOn =
+        document.body.classList.contains("borahae-mode");
+
+    document.getElementById("bt21ModeMessage").textContent =
+        bt21IsOn
+            ? "💜 WELCOME TO BORAHae MODE 💜"
+            : "🌷 BACK TO YOUR ORIGINAL THEME 🌷";
+
+    document.getElementById("bt21ModeMessage")
+        .classList.add("show");
+
+    bt21CreateHearts(20);
+    bt21CreateStars();
+    bt21PlayTone(bt21IsOn ? 880 : 520);
+
+    setTimeout(function() {
+        document.getElementById("bt21ModeMessage")
+            .classList.remove("show");
+    }, 3000);
+}
+
+document.getElementById("borahaeButton")
+.addEventListener("click", bt21ToggleBorahae);
+
+
+/* SECRET: CLICK THE BT21 TITLE FIVE TIMES */
+
+let bt21SecretTapCount = 0;
+let bt21SecretTapTimer;
+
+const bt21SecretTrigger =
+    document.getElementById("secretTrigger");
+
+if (bt21SecretTrigger) {
+
+    bt21SecretTrigger.style.cursor = "pointer";
+
+    bt21SecretTrigger.addEventListener("click", function() {
+
+        bt21SecretTapCount++;
+
+        clearTimeout(bt21SecretTapTimer);
+
+        bt21SecretTapTimer = setTimeout(function() {
+            bt21SecretTapCount = 0;
+        }, 2500);
+
+        if (bt21SecretTapCount >= 5) {
+
+            bt21SecretTapCount = 0;
+            bt21ToggleBorahae();
+        }
+    });
+}
+
+bt21CreateHearts(5);
+
+            </script>
+    </body>
+</html>
+
